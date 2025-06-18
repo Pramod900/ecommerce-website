@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Edit Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'user/style.css' %}">
+</head>
+<body class="bg-gray-100">
+
+<div class="min-h-screen flex items-center justify-center px-4">
+  <div class="bg-white shadow-lg border border-gray-300 px-12 py-6 max-w-md w-full relative my-10">
+
+    <a href="{% url 'user:index' %}" class="absolute top-4 right-4 text-4xl font-bold text-gray-600 hover:text-gray-800">
+      &#8592;
+    </a>
+
+    <h1 class="text-2xl font-bold mb-10 text-left">👤 Edit Profile</h1>
+
+    {% if profile.non_field_errors %}
+      <div class="text-red-600 mb-4 text-sm">
+        {% for error in profile.non_field_errors %}
+          <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <!-- Username -->
+      <div class="mb-4">
+        <label for="{{ profile.username.id_for_label }}" class="block font-semibold mb-2">Username</label>
+
+        <div onclick="document.getElementById('{{ profile.username.id_for_label }}').focus()" 
+          class="border border-gray-300 rounded-md py-2 px-3 focus-within:ring-2 focus-within:ring-green-500 cursor-text">
+
+          {{ profile.username }}
+        </div>
+
+        {% for error in profile.username.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <!-- First Name -->
+      <div class="mb-4">
+        <label for="{{ profile.first_name.id_for_label }}" class="block font-semibold mb-2">First Name</label>
+
+        <div onclick="document.getElementById('{{ profile.first_name.id_for_label }}').focus()" 
+          class="border border-gray-300 rounded-md py-2 px-3 focus-within:ring-2 focus-within:ring-green-500 cursor-text">
+
+          {{ profile.first_name }}
+        </div>
+
+        {% for error in profile.first_name.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Last Name -->
+      <div class="mb-4">
+        <label for="{{ profile.last_name.id_for_label }}" class="block font-semibold mb-2">Last Name</label>
+        <div onclick="document.getElementById('{{ profile.last_name.id_for_label }}').focus()" class="border border-gray-300 rounded-md py-2 px-3 focus-within:ring-2 focus-within:ring-green-500 cursor-text">
+          {{ profile.last_name }}
+        </div>
+        {% for error in profile.last_name.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Mobile Number -->
+      <div class="mb-4">
+        <label for="{{ profile.mobile_number.id_for_label }}" class="block font-semibold mb-2">Mobile Number</label>
+        <div onclick="document.getElementById('{{ profile.mobile_number.id_for_label }}').focus()" class="border border-gray-300 rounded-md py-2 px-3 focus-within:ring-2 focus-within:ring-green-500 cursor-text">
+          {{ profile.mobile_number }}
+        </div>
+        {% for error in profile.mobile_number.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Profile Image -->
+      <div class="mb-6">
+        <label for="{{ profile.image.id_for_label }}" class="block font-semibold mb-2">Profile Image</label>
+        <div class="border border-gray-300 rounded-md py-2 px-3 focus-within:ring-2 focus-within:ring-green-500">
+          {{ profile.image }}
+        </div>
+        {% for error in profile.image.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Submit Button -->
+      <div class="text-left">
+        <button type="submit" class="bg-green-500 text-white py-2 px-6 rounded hover:bg-green-700 transition-colors duration-300">
+          Update Profile
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>

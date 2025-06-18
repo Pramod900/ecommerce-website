@@ -1,0 +1,459 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Document{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'user/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <style>
+        li>ul                 { transform: translatex(100%) scale(0) }
+        li:hover>ul           { transform: translatex(101%) scale(1) }
+        li > button svg       { transform: rotate(-90deg) }
+        li:hover > button svg { transform: rotate(-270deg) }
+        .group:hover .group-hover\:scale-100 { transform: scale(1) }
+        .group:hover .group-hover\:-rotate-180 { transform: rotate(180deg) }
+        .scale-0 { transform: scale(0) }
+        .min-w-32 { min-width: 8rem }
+    </style>
+</head>
+<body class="bg-gray-100 relative">
+<div id="overlay-blur" class="hidden fixed inset-0 bg-transparent backdrop-blur-sm z-40"></div>
+<div id="main-wrapper">
+<!-- navbar -->
+<nav class="shadow-lg border m-0 bg-white fixed top-0 left-0 w-full z-50">
+    <!-- website logo -->
+    <div class="flex flex-wrap justify-between items-center px-6 py-3">
+        <a class="flex items-center" href="/">
+            <img class="h-12 mr-2" src="https://cdn0.iconfinder.com/data/icons/ui-essence/32/_71ui-512.png" alt="">
+            <span class="text-2xl font-bold hover:underline hover:decoration-indigo-500 hover:decoration-[2px] hover:underline-offset-[5px]">e-SHOP</span>
+        </a>
+        <!-- Search Bar -->
+        <form action="{% url 'user:index' %}" method="get" class="flex-1 mx-6 hidden md:flex items-center">
+            <div class="flex w-full">
+                <input
+                    id='search-bar'
+                    type="text"
+                    name="search-bar"
+                    placeholder="Search items here..."
+                    class="flex-grow px-4 py-2 border border-gray-500 rounded-md focus:outline-none focus:ring-0 focus:ring-blue-500 focus:border-transparent"
+                >
+            </div>
+        </form>
+        <!-- Navigation Links -->
+        <div class="flex items-center space-x-4">
+            {% if request.path != '/' %}
+                <a class="text-base font-medium text-gray-700 hover:text-blue-600 hover:underline hover:underline-offset-4 !mx-4" href="{% url 'user:index' %}">Home</a>
+            {% endif %}
+            <!-- Category dropdown -->
+            {% if request.path == '/' %}
+            <div class="group inline-block">
+            <button class="outline-none focus:outline-none px-3 py-1 bg-white flex items-center min-w-32">
+                <span class="text-base font-medium text-gray-700 hover:text-blue-600 flex-1">Categories</span>
+                <span>
+                <svg class="fill-current h-4 w-4 transform group-hover:-rotate-180 transition duration-150 ease-in-out" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                </svg>
+                </span>
+            </button>
+            <ul class="bg-white border rounded-sm transform scale-0 group-hover:scale-100 absolute transition duration-150 ease-in-out origin-top min-w-32">
+                {% for category in categories %}
+                <li data-category-id="{{ category.id }}" class="{% if not category.sub_categories.exists %}category-item{% endif %} rounded-sm relative px-3 py-2 hover:bg-gray-200">
+                    <button class="w-full text-left flex items-center outline-none focus:outline-none">
+                        <span class="pr-1 flex-1">{{ category.name }}</span>
+                        {% if category.sub_categories.exists %}
+                        <span class="mr-auto">
+                        <svg class="fill-current h-4 w-4 transition duration-150 ease-in-out" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                            <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                        </svg>
+                        </span>
+                        {% endif %}
+                    </button>
+                    {% if category.sub_categories.exists %}
+                    <ul class="bg-white cursor-pointer border rounded-sm absolute top-0 right-0 transition duration-150 ease-in-out origin-top-left min-w-32">
+                        {% for subcategory in category.sub_categories.all %}
+                        <li data-subcategory-id="{{ subcategory.id }}" class="subcategory-item px-3 py-1 hover:bg-gray-200">{{ subcategory.name }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            </div>
+            {% endif %}
+            <a class="text-base font-medium text-gray-700 hover:text-blue-600 hover:underline hover:underline-offset-4 !mr-4" href="{% url 'user:add_item_in_my_orders' %}">My orders</a>
+            <a class="text-base font-medium text-gray-700 hover:text-blue-600 hover:underline hover:underline-offset-4 !mr-4" href="{% url 'user:cart_items_display_cart_page' %}">Cart(<span id='cart-quantity' class="inline">0</span>)</a>
+
+            {% if user.is_authenticated %}
+            <div id="profile-toggle-wrapper" class="relative cursor-pointer select-none">
+                <!-- Show only profile picture -->
+                <img
+                    src="{% if user.user_profile.image %}{{ user.user_profile.image.url }}{% else %}https://cdn4.iconfinder.com/data/icons/small-n-flat/24/user-512.png{% endif %}"
+                    alt="Profile"
+                    id="profile-pic"
+                    class="h-9 w-9 rounded-full object-cover"
+                    title="Click to toggle profile info"
+                />
+
+                <!-- The toggle box -->
+                <div id="profile-box" class="hidden absolute right-0 mt-3 w-96 bg-white rounded-lg shadow-xl border border-black p-6 text-gray-800 text-sm z-50 flex flex-col items-center space-y-4">
+                    <img
+                    src="{% if user.user_profile.image %}{{ user.user_profile.image.url }}{% else %}https://cdn4.iconfinder.com/data/icons/small-n-flat/24/user-512.png{% endif %}"
+                    alt="Profile Large"
+                    class="h-24 w-24 rounded-full object-cover border-2 border-indigo-500"
+                    />
+                    <!-- User details -->
+                    <div class="w-full text-left space-y-4 p-4 bg-white rounded-lg shadow-md border border-gray-200">
+  
+                    <div class="flex items-center space-x-2">
+                        <span class="text-indigo-600 text-lg font-bold">👤 Username:</span>
+                        <span class="text-gray-700 text-base font-semibold">{{ user.username }}</span>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <span class="text-green-600 text-lg font-bold">🧾 Name:</span>
+                        <span class="text-gray-700 text-base font-semibold">
+                        {% if user.user_profile.first_name %}
+                            {{ user.user_profile.first_name }} {{ user.user_profile.last_name }}
+                        {% else %}
+                            Your Name
+                        {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <span class="text-blue-600 text-lg font-bold">📞 Mobile No.:</span>
+                        <span class="text-gray-700 text-base font-semibold">
+                        {% if user.user_profile.mobile_number %}
+                            {{ user.user_profile.mobile_number }}
+                        {% else %}
+                            +1 (555) 123-4567
+                        {% endif %}
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- Edit Button -->
+                <a href="{% url 'user:edit_profile' %}"
+                class="w-full inline-block text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-md transition-colors duration-200">
+                Edit Profile
+                </a>
+
+            <!-- Logout Button -->
+                <form action="{% url 'user:logout' %}" method="post" class="w-full mt-2">
+                    {% csrf_token %}
+                    <button type="submit" id="logout-btn" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-md transition-colors duration-200">
+                        Logout
+                    </button>
+                </form>
+                </div>
+            </div>
+            {% else %}
+                <!-- Show Login button only -->
+                <form action="{% url 'user:login' %}" method="get" class="">
+                    <button id="login-btn" type="submit" class="text-base font-medium text-gray-700 hover:text-blue-600 hover:underline hover:underline-offset-4">
+                        Login
+                    </button>
+                </form>
+            {% endif %}
+
+        </div>
+    </div>
+</nav>
+<!-- Main content starts -->
+{% block body %}
+
+{% endblock %}
+<!-- Main content ends  -->
+</div>
+<!-- Bootstrap js link -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js" integrity="sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO" crossorigin="anonymous"></script>
+<!-- Footer -->
+<footer class="bg-gray-900 text-gray-300 py-10">
+  <div class="max-w-screen-xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+    
+      <!-- About Section -->
+      <div>
+          <h4 class="text-white text-lg font-semibold mb-4">About Us</h4>
+          <p class="text-sm">
+            We provide quality tech products for modern lifestyles. Innovation, reliability, and affordability are our core values.
+          </p>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+          <h4 class="text-white text-lg font-semibold mb-4">Quick Links</h4>
+          <ul class="space-y-2 text-sm">
+              <li><a href="#" class="hover:underline">Home</a></li>
+              <li><a href="#" class="hover:underline">Shop</a></li>
+              <li><a href="#" class="hover:underline">About</a></li>
+              <li><a href="#" class="hover:underline">Contact</a></li>
+          </ul>
+      </div>
+
+    <!-- Contact Info -->
+    <div>
+      <h4 class="text-white text-lg font-semibold mb-4">Contact</h4>
+      <ul class="text-sm space-y-2">
+        <li>Email: support@example.com</li>
+        <li>Phone: +1 (555) 123-4567</li>
+        <li>Address: 123 Tech Lane, Silicon City</li>
+      </ul>
+    </div>
+
+    <!-- Social Media -->
+    <div>
+      <h4 class="text-white text-lg font-semibold mb-4">Follow Us</h4>
+      <div class="flex space-x-4 text-xl">
+        <a href="#" class="hover:text-white"><i class="fab fa-facebook"></i></a>
+        <a href="#" class="hover:text-white"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="hover:text-white"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="hover:text-white"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center text-sm text-gray-500 mt-10 border-t border-gray-700 pt-5">
+    © 2025 YourCompany. All rights reserved.
+  </div>
+</footer>
+<script>
+    let cart = JSON.parse(localStorage.getItem('cart')) || {};
+    $(document).ready(function() {
+        initializeCart();
+        setupEventHandlers();
+    });
+
+    function initializeCart() {
+        {% if user.is_authenticated %}
+            syncCartFromDatabase();
+        {% else %}
+            updateCartUI();
+        {% endif %}
+    }
+    
+    function syncCartToDatabase() {
+        {% if user.is_authenticated %}
+            const cartItems = Object.keys(cart);
+            return $.ajax({
+                url: "{% url 'user:sync_cart' %}",
+                method: 'POST',
+                contentType: 'application/json',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                data: JSON.stringify({ items: cartItems })
+            });
+        {% else %}
+            return Promise.resolve();
+        {% endif %}
+    }
+
+    function syncCartFromDatabase() {
+        $.ajax({
+            url: "{% url 'user:get_cart_items_from_db' %}",
+            method: 'GET',
+            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            success: function(response) {
+                const dbCart = {};
+                response.forEach(item => dbCart[item.product] = 1);
+                
+                cart = { ...cart, ...dbCart };
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartUI();
+                
+                syncCartToDatabase();
+            },
+            error: function() {
+                updateCartUI();
+            }
+        });
+    }
+
+
+    function updateCartUI(){
+        $('#cart-quantity').text(Object.keys(cart).length);
+
+        //Update cart buttons
+        $('[id^="cartId-"]').each(function(){
+            const item_id = this.id.replace('cartId-', '');
+            if (cart[item_id]) {
+                $(this).text('Remove from cart')
+                       .removeClass('add-to-cart-btn px-3')
+                       .addClass('remove-from-cart-btn px-2');
+            } else {
+                $(this).text('Add to cart')
+                       .removeClass('remove-from-cart-btn px-2')
+                       .addClass('add-to-cart-btn px-3');
+            }
+
+        });
+        if ($('#cart-items').length) {
+            updateCartPage();
+        }
+    }
+
+    function updateCartPage() {
+        const ids = Object.keys(cart);
+        
+        $.ajax({
+            url: "{% url 'user:cart_items_display_cart_page' %}",
+            method: 'POST',
+            contentType: 'application/json',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            data: JSON.stringify({cart_ids: ids}),
+            success: function(response) {
+                $('#cart-items').html(response.html);
+            },
+            error: function(xhr, status, error) {
+                $('#cart-items').html('<p class="text-red-500">Error loading cart items</p>');
+            }
+        });
+    }
+
+    function handleEndpoints(item_id, operation) {
+        const endpoints = {
+            'add': "{% url 'user:add_cart_item_in_db' %}",
+            'remove': "{% url 'user:remove_cart_item_in_db' %}",
+            'delete': "{% url 'user:delete_cart_item_cart_page' %}"
+        };
+
+        if (operation === 'add') {
+            cart[item_id] = 1;
+        } else {
+            delete cart[item_id];
+        }
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartUI();
+
+        {% if user.is_authenticated %}
+            // First try specific endpoint
+            $.ajax({
+                url: endpoints[operation],
+                method: 'POST',
+                contentType: 'application/json',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                data: JSON.stringify({ item_id: item_id }),
+                success: function() {
+                    
+                },
+                error: function() {
+                    console.warn(`${operation} operation failed, doing full sync`);
+                    syncCartToDatabase().fail(function() {
+                        console.error("Full sync also failed");
+                    });
+                }
+            });
+        {% endif %}
+    }
+
+
+    // Setting up all event handlers
+    function setupEventHandlers() {
+        //Search Functionality
+        $('#search-bar').on('keyup', function() {
+        let search_data = $(this).val();
+        $.ajax({
+            url: "{% url 'user:index' %}",
+            method: 'GET',
+            data: {
+                'search-bar': search_data,
+            },
+            success: function(data) {
+                $('#results').html(data);
+                updateCartUI();
+            }
+        });
+        });
+
+        // Add to cart
+        $(document).on('click', '.add-to-cart-btn', function() {
+            const item_id = this.id.replace('cartId-', '');
+            cart[item_id] = 1;
+            localStorage.setItem('cart', JSON.stringify(cart));
+            handleEndpoints(item_id, 'add')
+        });
+
+        // Remove from cart
+        $(document).on('click', '.remove-from-cart-btn', function() {
+            const item_id = this.id.replace('cartId-', '');
+            delete cart[item_id];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            handleEndpoints(item_id, 'remove')
+        });
+
+        // Delete from cart page
+        $(document).on('click', '.delete-cart-item', function() {
+            const item_id = this.id.replace('cartId-', '');
+            delete cart[item_id];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            handleEndpoints(item_id, 'delete')
+        });
+
+        // For Categories
+        $(document).on('click', '.category-item', function() {
+            const categoryId = $(this).data('category-id');
+            filterProducts({'categoryId': categoryId});
+        });
+
+        // For Subcategories
+        $(document).on('click', '.subcategory-item', function() {
+            const subcategoryId = $(this).data('subcategory-id');
+            filterProducts({'subcategoryId': subcategoryId});
+        });
+
+        // Profile toggle
+        $('#profile-pic').on('click', function(e) {
+            e.stopPropagation();
+            $('#profile-box').toggleClass('hidden');
+            $('#overlay-blur').toggleClass('hidden');
+        });
+
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('#profile-toggle-wrapper').length) {
+                $('#profile-box').addClass('hidden');
+                $('#overlay-blur').addClass('hidden');
+            }
+        });
+
+        // Clear cart on logout
+        $(document).on('click', '#logout-btn', function() {
+            localStorage.removeItem('cart');
+            cart = {};
+        });
+    }
+
+
+    // Filter products by category/subcategory
+    function filterProducts(filters) {
+        $.ajax({
+            url: "{% url 'user:index' %}",
+            method: 'GET',
+            data: filters,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                $('#results').html(response);
+                updateCartUI();
+            },
+            error: function(xhr) {
+                $('#results').html('<div class="text-red-500 text-center py-4">Error loading products</div>');
+            }
+        });
+    };
+</script>
+</body>
+</html>

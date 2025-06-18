@@ -1,0 +1,21 @@
+{% load humanize %}
+{% for item in items %}
+<div class="border p-4 flex justify-between items-center bg-white">
+    <div class="flex items-center space-x-4">
+        {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.name }}" class="w-20 h-20 object-cover rounded">
+        {% else %}
+            <img src="{{ MEDIA_ROOT }}defaults/nia.jpg" alt="{{ item.name }}" class="w-20 h-20 object-cover rounded">
+        {% endif %}
+        <div>
+            <h2 class="text-lg font-semibold">{{ item.name }}</h2>
+            <p class="text-green-600">${{ item.price|intcomma }}</p>
+        </div>
+    </div>
+    <button id="cartId-{{ item.id }}" class="delete-cart-item px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
+        Remove from cart
+    </button>
+</div>
+{% empty %}
+<p class="text-gray-600">Your cart is empty.</p>
+{% endfor %}

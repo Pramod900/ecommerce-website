@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Successful</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+</head>
+<body class="bg-green-50 flex items-center justify-center min-h-screen p-4">
+    <main class="bg-white p-8 sm:p-12 rounded-2xl shadow-xl w-full max-w-xl border border-gray-300 text-center">
+        <h1 class="text-4xl font-extrabold text-green-600 mb-4">Payment Successful</h1>
+        <p class="text-gray-700 text-base sm:text-lg mb-6">
+            Thank you for your purchase! Your transaction has been successfully completed.
+        </p>
+
+        <section class="bg-gray-50 border border-gray-200 rounded-xl p-5 text-left text-sm text-gray-800 shadow-sm overflow-x-auto">
+            <h2 class="text-lg font-semibold mb-3 text-gray-900">Transaction Details</h2>
+            {% if session %}
+                <p class="mb-2 break-all"><span class="font-medium">Session ID:</span> {{ session.id }}</p>
+                <p class="break-all"><span class="font-medium">Email:</span> {{ session.customer_email }}</p>
+            {% elif error %}
+                <p class="text-red-600 font-semibold">Error: {{ error }}</p>
+            {% endif %}
+        </section>
+
+        <div class="mt-8 flex flex-col sm:flex-row justify-center gap-4">
+            <a href="{% url 'user:index' %}" class="w-full sm:w-auto px-6 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 transition font-medium">
+                Continue Shopping
+            </a>
+            {% if order_id %}
+            <a href="{% url 'user:receipt' order_id %}" class="w-full sm:w-auto px-6 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition font-medium">
+                Download Receipt
+            </a>
+            {% endif %}
+        </div>
+    </main>
+<script>
+    $(document).ready(function () {
+        let order_id = '{{ order_id }}'
+
+        $.ajax({
+            url: "{% url 'user:add_item_in_my_orders' %}",
+            method: 'POST',
+            contentType: 'application/json',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            data: JSON.stringify({
+                'order_id': order_id,
+            }),
+            success: response => {
+            },
+            error: (xhr, status, error) => {
+                console.error('Error processing order:', error);
+            }
+        });
+    });
+</script>
+</body>
+</html>

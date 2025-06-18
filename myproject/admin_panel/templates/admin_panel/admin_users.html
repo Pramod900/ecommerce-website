@@ -1,0 +1,297 @@
+{% extends "admin_panel/admin_base.html" %}
+
+{% block content %}
+<div class="container mx-auto">
+  <div class="flex justify-between items-start mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800 mb-2">
+        {% if title %}{{ title }}{% else %}Users{% endif %}
+      </h1>
+    </div>
+    <div class="flex space-x-2">
+      <a href="{% url 'admin_panel:admin_add_groups' %}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md flex items-center">
+        <i class="fas fa-users mr-2"></i> Add Group
+      </a>
+      <a href="{% url 'admin_panel:admin_add_user' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md flex items-center">
+        <i class="fas fa-plus mr-2"></i> Add User
+      </a>
+    </div>
+  </div>
+
+  <!-- Search bar -->
+  <div class="bg-white rounded shadow-sm border border-gray-300 mb-6">
+    <div class="p-4 border-b border-gray-200">
+        <div class="relative">
+          <input type="text" placeholder="Search users..." id="search-data" 
+                class="pl-10 pr-4 py-2 w-full md:w-64 border rounded focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+        </div>
+    </div>
+
+    <!-- Change list -->
+    <div class="overflow-x-auto">
+        <div class="align-middle inline-block min-w-full">
+          <!-- Action bar -->
+          <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 flex items-center">
+            <div class="mr-4">
+              <h3>Action:</h3>
+            </div>
+            
+            <div class="relative mr-4">
+              <select id="action-select" name="action" class="appearance-none bg-white border rounded pl-3 pr-8 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">---------</option>
+                <option value="delete_selected">Delete selected users</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                <i class="fas fa-chevron-down text-xs"></i>
+              </div>
+            </div>
+            
+            <button id="action-go" name="index" value="0" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded text-sm">
+              Go
+            </button>
+          </div>
+          
+          <!-- Results table -->
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <input type="checkbox" id="select-all" class="rounded text-indigo-600 focus:ring-indigo-500">
+                </th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <div class="flex items-center">
+                    Username
+                    {% if ordering == 'username' %}<i class="fas fa-arrow-up ml-1"></i>{% endif %}
+                    {% if ordering == '-username' %}<i class="fas fa-arrow-down ml-1"></i>{% endif %}
+                  </div>
+                </th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <div class="flex items-center">
+                    Email
+                    {% if ordering == 'email' %}<i class="fas fa-arrow-up ml-1"></i>{% endif %}
+                    {% if ordering == '-email' %}<i class="fas fa-arrow-down ml-1"></i>{% endif %}
+                  </div>
+                </th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <div class="flex items-center">
+                    First Name
+                    {% if ordering == 'first_name' %}<i class="fas fa-arrow-up ml-1"></i>{% endif %}
+                    {% if ordering == '-first_name' %}<i class="fas fa-arrow-down ml-1"></i>{% endif %}
+                  </div>
+                </th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <div class="flex items-center">
+                    Active
+                    {% if ordering == 'is_active' %}<i class="fas fa-arrow-up ml-1"></i>{% endif %}
+                    {% if ordering == '-is_active' %}<i class="fas fa-arrow-down ml-1"></i>{% endif %}
+                  </div>
+                </th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <div class="flex items-center">
+                    Staff Status
+                    {% if ordering == 'is_staff' %}<i class="fas fa-arrow-up ml-1"></i>{% endif %}
+                    {% if ordering == '-is_staff' %}<i class="fas fa-arrow-down ml-1"></i>{% endif %}
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="table-body" class="bg-white divide-y divide-gray-200">
+              {% include 'admin_panel/admin_users_table_body.html' %}
+            </tbody>
+          </table>
+        </div>
+    </div>
+    <div id="notification" class="fixed top-4 right-4 hidden px-4 py-3 rounded shadow-lg z-50"></div>
+
+    <!-- Pagination -->
+          {% if users %}
+            <div class="bg-white px-4 py-3 flex items-center justify-end border-t border-gray-200 sm:px-6">
+              <div>
+                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px text-sm" aria-label="Pagination">
+
+                  <!-- Previous -->
+                  <a href="{% if users.has_previous %}?page={{ users.previous_page_number }}{% else %}#{% endif %}"
+                    class="relative inline-flex items-center px-3 py-2 rounded-l-md border border-gray-300 bg-white
+                            {% if users.has_previous %}
+                              text-gray-700 hover:bg-gray-100
+                            {% else %}
+                              text-gray-300 cursor-not-allowed
+                            {% endif %}">
+                    <span class="sr-only">Previous</span>
+                    <i class="fas fa-angle-left"></i>
+                  </a>
+
+                  <!-- Page 1 -->
+                  <a href="?page=1"
+                    class="relative inline-flex items-center px-4 py-2 border text-sm font-medium
+                            {% if users.number == 1 %}
+                              border-indigo-500 bg-indigo-50 text-indigo-600
+                            {% else %}
+                              border-gray-300 bg-white text-gray-700 hover:bg-gray-50
+                            {% endif %}">
+                    1
+                  </a>
+
+                  <!-- Page 2 -->
+                  <a href="?page=2"
+                    class="relative inline-flex items-center px-4 py-2 border text-sm font-medium
+                            {% if users.number == 2 %}
+                              border-indigo-500 bg-indigo-50 text-indigo-600
+                            {% else %}
+                              border-gray-300 bg-white text-gray-700 hover:bg-gray-50
+                            {% endif %}">
+                    2
+                  </a>
+
+                  <!-- Page 3 -->
+                  <a href="?page=3"
+                    class="relative inline-flex items-center px-4 py-2 border text-sm font-medium
+                            {% if users.number == 3 %}
+                              border-indigo-500 bg-indigo-50 text-indigo-600
+                            {% else %}
+                              border-gray-300 bg-white text-gray-700 hover:bg-gray-50
+                            {% endif %}">
+                    3
+                  </a>
+
+                  <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-400 cursor-not-allowed">
+                    ...
+                  </span>
+
+                  <!-- Next -->
+                  <a href="{% if users.has_next %}?page={{ users.next_page_number }}{% else %}#{% endif %}"
+                    class="relative inline-flex items-center px-3 py-2 rounded-r-md border border-gray-300 bg-white
+                            {% if users.has_next %}
+                              text-gray-700 hover:bg-gray-100
+                            {% else %}
+                              text-gray-300 cursor-not-allowed
+                            {% endif %}">
+                    <span class="sr-only">Next</span>
+                    <i class="fas fa-angle-right"></i>
+                  </a>
+                </nav>
+              </div>
+            </div>
+          {% endif %}
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  $(document).ready(function() {
+    //For search bar
+    $(document).on('keyup', '#search-data', function () {
+      let search_data = $(this).val();
+
+      $.ajax({
+        url: "{% url 'admin_panel:admin_users' %}",
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': '{{ csrf_token }}',
+        },
+        data: {
+          'search_data': search_data,
+        },
+        success: response => {
+          $('#table-body').html(response.html);  
+        },
+        error: function (xhr, status, error) {
+          console.error('Error', xhr.responseText);
+          alert('Something went wrong!');
+        }
+      });
+    });
+     //Notification function
+    function show_notification (type, message) {
+      const notification = $('#notification');
+      const colors = {
+        success: 'bg-green-100 text-green-800',
+        error: 'bg-red-100 text-red-800'
+      };
+
+      notification
+      .removeClass('hidden')
+      .removeClass('bg-green-100 bg-red-100 text-green-800 text-red-800')
+      .addClass(colors[type])
+      .html(`
+        <div class="flex items-center">
+          <span>${message}</span>
+          <button class="ml-4" onclick="$('#notification').addClass('hidden')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      `);
+
+      setTimeout(function(){
+        notification.addClass('hidden');
+      }, 5000);
+    };
+
+
+    //For checkboxes
+    $('#select-all').change(function() {
+      $('input[name="_selected_action"]').prop('checked', $(this).prop('checked'));
+    });
+  
+    $('#action-go').click(function(){
+      const action = $('#action-select').val();
+      if(action != 'delete_selected') return;
+
+      const selectedUsers = $('.user-checkbox:checked').map(function(){
+        return $(this).val();
+      }).get();
+
+      if (selectedUsers.length === 0) {
+        show_notification('error', 'Please select at least one user to delete.');
+        return;
+      }
+
+      if (!confirm(`Are you sure you want to delete ${selectedUsers.length} user(s)?`)) {
+        return;
+      }
+
+      $.ajax({
+        url: "{% url 'admin_panel:admin_user_delete' %}",
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': '{{ csrf_token }}',
+          'X-Requested-With': 'XMLHttpRequest',
+          'Content-Type': 'application/json'
+        },
+        data: JSON.stringify({
+          'user_ids': selectedUsers
+        }),
+        dataType: 'json',
+        beforeSend: function() {
+          $('#action-go').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Processing...')
+        },
+        success: function (response) {
+          if(response.success) {
+            selectedUsers.forEach(function(userId){
+              $(`#user-row-${userId}`).remove();
+            });
+            show_notification('success', `Deleted ${selectedUsers.length} user(s) successfully.`);
+          }
+          else{
+            show_notification('error', response.message || 'Failed to delete users.');
+          }
+        },
+        error: function(xhr, status, error){
+          show_notification('error', 'An error occurred while deleting users. Please try again.');
+          console.error("Delete error:", error);
+        },
+        complete: function() {
+          $('#action-go').prop('disabled', false).text('Go');
+        }
+      });
+        
+    });
+   
+  });
+</script>
+{% endblock %}

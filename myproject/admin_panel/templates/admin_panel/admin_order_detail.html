@@ -1,0 +1,106 @@
+{% extends 'admin_panel/admin_base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Order Details | Admin Dashboard{% endblock %}
+
+{% block header_title %}Order Details{% endblock %}
+
+{% block content %}
+  <!-- Order Summary Card -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-6">
+      <div>
+        <h2 class="text-lg font-semibold text-gray-800">Order #{{ order.id }}</h2>
+        <p class="text-sm text-gray-500">Placed on {{ order.updated_on|date:"M d Y" }} at {{ order.updated_on|time:"h:i A" }}</p>
+      </div>
+      <div class="mt-4 md:mt-0">
+        {% if order.has_paid %}
+          <span class="px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-800">
+            Completed
+          </span>
+        {% else %}
+          <span class="px-3 py-1 rounded-full text-sm font-semibold bg-red-100 text-green-800">
+            Not completed
+          </span>
+        {% endif %}
+      </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Customer Info -->
+      <div class="border border-gray-200 rounded-lg p-4">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">CUSTOMER</h3>
+        <div class="flex items-center space-x-3">
+          <img src="{% if order.user.user_profile.image %}{{ order.user.user_profile.image.url }}{% else %}{{ MEDIA_URL }}defaults/user_icon.png{% endif %}" alt="Customer" class="w-10 h-10 rounded-full object-cover">
+          <div>
+            <h4 class="text-base font-medium text-gray-900">{{ order.user.user_profile.first_name }} {{ order.user.user_profile.last_name }}</h4>
+            <p class="text-sm text-gray-500">{{ order.user.email }}</p>
+          </div>
+        </div>
+        <div class="mt-4 space-y-1">
+          <p class="text-sm text-gray-600">
+            <i class="fas fa-phone-alt mr-2 text-gray-400"></i> {{ order.user.user_profile.mobile_number }}
+          </p>
+          <p class="text-sm text-gray-600">
+            <i class="fas fa-map-marker-alt mr-2 text-gray-400"></i>{{ order.user.user_address.flat_house_apartment_no }} {{ order.user.user_address.city }} {{ order.user.user_address.pincode }} {{ order.user.user_address.state }}
+          </p>
+        </div>
+      </div>
+      
+      <!-- Order Info -->
+      <div class="border border-gray-200 rounded-lg p-4">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">ORDER INFORMATION</h3>
+        <div class="space-y-2">
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Order ID</span>
+            <span class="text-sm font-medium text-gray-900">#{{ order.id }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Payment Method</span>
+            <span class="text-sm font-medium text-gray-900">Credit Card (Visa)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Payment Status</span>
+            {% if order.has_paid %}
+              <span class="text-sm font-medium text-green-600">Paid</span>
+            {% else %}
+              <span class="text-sm font-medium text-red-600">Not paid</span>
+            {% endif %}
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Shipping Method</span>
+            <span class="text-sm font-medium text-gray-900">Express Delivery</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Tracking Number</span>
+            <span class="text-sm font-medium text-indigo-600">SH123456789</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Summary -->
+      <div class="border border-gray-200 rounded-lg p-4">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">ORDER SUMMARY</h3>
+        <div class="space-y-2">
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Subtotal</span>
+            <span class="text-sm font-medium text-gray-900">${{ order.amount|intcomma }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Shipping</span>
+            <span class="text-sm font-medium text-gray-900">${{ shipping_price|intcomma }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Tax</span>
+            <span class="text-sm font-medium text-gray-900">$0</span>
+          </div>
+          <div class="flex justify-between border-t border-gray-200 pt-2 mt-2">
+            <span class="text-base font-semibold text-gray-900">Total</span>
+            <span class="text-base font-bold text-indigo-600">${{ total_price|intcomma }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

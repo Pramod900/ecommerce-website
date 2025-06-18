@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Receipt</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-gray-800 font-sans p-8">
+    <div class="max-w-2xl mx-auto border border-gray-300 rounded-lg shadow-md p-6">
+        <!-- Header -->
+        <div class="text-center mb-6 border-b pb-4">
+            <h1 class="text-2xl font-bold uppercase tracking-wide">Order Receipt</h1>
+            <p class="text-sm text-gray-500">Thank you for your purchase!</p>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="mb-4">
+            <h2 class="text-lg font-bold mb-1">Customer Info</h2>
+            <p><strong>Name:</strong> {{ address.full_name }}</p>
+            <p><strong>Mobile:</strong> {{ address.mobile }}</p>
+            <p><strong>Address:</strong> 
+                {{ address.flat_house_apartment_no }}, 
+                {{ address.city }}, 
+                {{ address.state }}, 
+                {{ address.pincode }}
+            </p>
+        </div>
+
+        <!-- Order Info -->
+        <div class="mb-4">
+            <h2 class="text-lg font-bold mb-1">Order Details</h2>
+            <p><strong>Order ID:</strong> {{ order.id }}</p>
+            <p><strong>Date:</strong> {{ order.created_on }}</p>
+        </div>
+
+        <!-- Items Table -->
+        <div class="mb-6">
+            <h2 class="text-lg font-semibold mb-2">Items Purchased</h2>
+            <table class="w-full text-sm border border-gray-200">
+                <thead>
+                    <tr class="bg-gray-100 text-left">
+                        <th class="p-2 border-b">Item</th>
+                        <th class="p-2 border-b">Qty</th>
+                        <th class="p-2 border-b">Unit Price</th>
+                        <th class="p-2 border-b text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-t">
+                        <td class="p-2">{{ order.product.name }}</td>
+                        <td class="p-2">1</td>
+                        <td class="p-2">${{ order.product.price }}</td>
+                        <td class="p-2 text-right">${{ order.product.price }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Total -->
+        <div class="text-right text-lg font-bold mb-6">
+            <p>Total: ${{ order.product.price }}</p>
+        </div>
+
+        <!-- Download Receipt Button -->
+        <div class="text-center">
+            <a href="{% url 'user:generate_receipt_pdf' order.id %}" class="inline-block px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                Download Receipt
+            </a>
+        </div>
+    </div>
+</body>
+</html>

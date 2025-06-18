@@ -1,0 +1,325 @@
+{% extends 'admin_panel/admin_base.html' %}
+{% load widget_tweaks %}
+{% load humanize %}
+{% block title %}Add New Product{% endblock %}
+{% block header_title %}Add New Product{% endblock %}
+{% block content %}
+  <!-- Category Creation Modal -->
+  <div id="categoryModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+      <div class="mt-3 text-center">
+        <h3 class="text-lg leading-6 font-medium text-gray-900">Create New Category</h3>
+        <div class="mt-2 px-7 py-3">
+          <input type="text" id="new_category_name" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="Category name">
+        </div>
+        <div class="flex justify-center gap-3 px-4 py-3">
+          <button id="cancel_category" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+            Cancel
+          </button>
+          <button id="save_category" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subcategory Creation Modal -->
+  <div id="subcategoryModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+      <div class="mt-3 text-center">
+        <h3 class="text-lg leading-6 font-medium text-gray-900">Create New Subcategory</h3>
+        <div class="mt-2 px-7 py-3">
+          <input type="text" id="new_subcategory_name" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="Subcategory name">
+        </div>
+        <div class="flex justify-center gap-3 px-4 py-3">
+          <button id="cancel_subcategory" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+            Cancel
+          </button>
+          <button id="save_subcategory" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      
+      <div class="space-y-6">
+        <div>
+          <h3 class="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 mb-4">
+            <!-- Product Name -->
+            <div>
+              <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">{{ form.name.label }} <span class="text-red-500">*</span></label>
+              {% render_field form.name class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" %}
+              {% if form.name.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.name.errors.as_text }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Price -->
+            <div>
+              <label for="{{ form.price.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">{{ form.price.label }} <span class="text-red-500">*</span></label>
+              {% render_field form.price class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" %}
+              {% if form.price.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.price.errors.as_text }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Stock Quantity -->
+            <div>
+              <label for="{{ form.in_stock.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">{{ form.in_stock.label }}</label>
+              {% render_field form.in_stock class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" %}
+              {% if form.in_stock.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.in_stock.errors.as_text }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Category -->
+            <div>
+              <div class="flex justify-between items-center">
+                <label for="{{ form.category.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">{{ form.category.label }}</label>
+                <button type="button" id="addCategoryBtn" class="text-xs text-indigo-600 hover:text-indigo-800">+ Add New Category</button>
+              </div>
+              {% render_field form.category class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" id="id_category" %}
+              {% if form.category.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.category.errors.as_text }}</p>
+              {% endif %}
+            </div>
+          </div>
+            
+          <!-- Subcategory -->
+          <div>
+            <div class="flex justify-between items-center">
+              <label for="{{ form.sub_category.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                {{ form.sub_category.label }}
+              </label>
+              <button type="button" id="addSubcategoryBtn" class="text-xs text-indigo-600 hover:text-indigo-800">+ Add New Subcategory</button>
+            </div>
+            {% render_field form.sub_category class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" id="id_sub_category" %}
+            {% if form.sub_category.errors %}
+              <p class="mt-1 text-sm text-red-600">{{ form.sub_category.errors.as_text }}</p>
+            {% endif %}
+          </div>
+          
+          <!-- Description -->
+          <div class="mt-4">
+            <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+              {{ form.description.label }}
+            </label>
+            {% render_field form.description class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" rows="3" %}
+            {% if form.description.errors %}
+              <p class="mt-1 text-sm text-red-600">{{ form.description.errors.as_text }}</p>
+            {% endif %}
+          </div>
+        </div>
+        
+        <!-- Images Section -->
+        <div>
+          <h3 class="text-lg font-medium text-gray-900 mb-4">Product Images</h3>
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <!-- Main Image URL -->
+            <div>
+              <label for="{{ form.image.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                {{ form.image.label }}
+              </label>
+              {% render_field form.image class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="https://example.com/image.jpg" %}
+              <p class="mt-1 text-sm text-gray-500">Leave blank to use default image</p>
+              {% if form.image.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.image.errors.as_text }}</p>
+              {% endif %}
+            </div>
+            
+          </div>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="flex justify-end gap-3 pt-6 border-t border-gray-200">
+          <a href="{% url 'admin_panel:admin_products' %}" 
+             class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+            Cancel
+          </a>
+          <button type="submit" 
+                  class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+            Save Product
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const categorySelect = document.getElementById('id_category');
+    const subcategorySelect = document.getElementById('id_sub_category');
+    
+    const categoryModal = document.getElementById('categoryModal');
+    const new_category_name = document.getElementById('new_category_name');
+    const cancel_category = document.getElementById('cancel_category');
+    const save_category = document.getElementById('save_category');
+    const subcategoryModal = document.getElementById('subcategoryModal');
+    const new_subcategory_name = document.getElementById('new_subcategory_name');
+    const cancel_subcategory = document.getElementById('cancel_subcategory');
+    const save_subcategory = document.getElementById('save_subcategory');
+    const addCategoryBtn = document.getElementById('addCategoryBtn');
+    const addSubcategoryBtn = document.getElementById('addSubcategoryBtn');
+
+    //toggling the category and sub category model
+    addCategoryBtn.addEventListener('click', () => {
+      categoryModal.classList.remove('hidden');
+    });
+
+    addSubcategoryBtn.addEventListener('click', () => {
+      if (!categorySelect.value) {
+        alert('Please select a category first');
+        return;
+      }
+      else {
+        subcategoryModal.classList.remove('hidden');
+      }
+    });
+
+    cancel_category.addEventListener('click', () => {categoryModal.classList.add('hidden')});
+    cancel_subcategory.addEventListener('click', () => {subcategoryModal.classList.add('hidden')});
+    
+    //save category
+    save_category.addEventListener('click', function (){
+      const name = new_category_name.value.trim();
+      if (!name) {
+        alert('Enter a category name!');
+        return;
+      }
+
+      fetch("{% url 'admin_panel:create_category' %}", {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}',
+        },
+        body: JSON.stringify({'name': name})
+      })
+      .then(response => response.json())
+      .then(data => {
+        if(data.success){
+          const option = document.createElement('option');
+          option.value = data.id;
+          option.textContent = data.name;
+          option.selected = true;
+          categorySelect.appendChild(option);
+
+          subcategorySelect.innerHTML = '<option value="">---------</option>';
+          categoryModal.classList.add('hidden');
+          new_category_name.value = '';
+        }else {
+          alert(data.error || 'Error creating category');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Error creating category');
+      });
+    });
+ 
+    // save subcategory
+    save_subcategory.addEventListener('click', function(){
+      const name = new_subcategory_name.value.trim();
+      const categoryId = categorySelect.value;
+
+      if (!name) {
+        alert('Please enter a subcategory name');
+        return;
+      }
+
+      if (!categoryId) {
+        alert('Please select a category first');
+        return;
+      }
+
+      fetch("{% url 'admin_panel:create_subcategory' %}", {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': '{{ csrf_token }}',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          'name': name,
+          'categoryId': categoryId,
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          const option = document.createElement('option');
+          option.value = data.id;
+          option.textContent = data.name;
+          option.selected = true;
+          subcategorySelect.appendChild(option);
+
+          subcategoryModal.classList.add('hidden');
+          new_subcategory_name.value = '';
+        } else {
+          alert(data.error || 'Error creating subcategory');
+        }
+      })
+      .catch(error => {
+          console.error('Error:', error);
+          alert('Error creating subcategory');
+      });
+  
+    });
+      
+    
+    function updateSubcategories() {
+      const category_id = categorySelect.value;
+      subcategorySelect.innerHTML = "<option value=''>---------</option>";
+      if (category_id) {
+        subcategorySelect.innerHTML = '<option value="">Loading...</option>';
+
+        fetch(`{% url 'admin_panel:get_subcategories' %}?category_id=${category_id}`, {
+          method: 'GET',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}',
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          subcategorySelect.innerHTML = '<option value="">---------</option>';
+
+          if(data.subcategories && data.subcategories.length > 0) {
+            data.subcategories.forEach(subcategory => {
+              const option = document.createElement('option');
+              option.value = subcategory.id;
+              option.textContent = subcategory.name;
+              subcategorySelect.appendChild(option)
+            });
+          } else {
+              const option = document.createElement('option');
+              option.value = '';
+              option.textContent = 'No subcategories available';
+              option.disabled = true;
+              subcategorySelect.appendChild(option);
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching subcategories:', error);
+          subcategorySelect.innerHTML = '<option value="">Error loading subcategories</option>';
+        });
+      }
+    }
+    
+    categorySelect.addEventListener('change', updateSubcategories);
+
+    if(subcategorySelect.value) {
+      updateSubcategories();
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,288 @@
+{% extends 'admin_panel/admin_base.html' %}
+{% load static %}
+{% load humanize %}
+{% block content %}
+    <!-- Content -->
+      <!-- Welcome Banner -->
+      <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-6 text-white mb-6 shadow-lg">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+          <div>
+            <h2 class="text-2xl font-bold mb-2">Welcome back, {% if request.user.first_name and request.user.last_name %}{{ request.user.first_name|capfirst }} {{ request.user.last_name|capfirst }}!{% else %}Admin{% endif %}</h2>
+            <p class="opacity-90">Here's what's happening with your store today.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+        <!-- Users Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-300">
+          <div class="p-5">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm font-medium text-gray-500">Total Users</p>
+                <h3 class="text-2xl font-bold mt-1">{{ total_users_this_month|intcomma }}</h3>
+              </div>
+              <div class="bg-indigo-100 p-3 rounded-lg">
+                <i class="fas fa-users text-indigo-600"></i>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-500">this month</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                <div class="bg-indigo-600 h-2 rounded-full progress-bar" style="width: {{ total_users_percentage|floatformat:2 }}%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orders Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-300">
+          <div class="p-5">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm font-medium text-gray-500">Total Orders</p>
+                <h3 class="text-2xl font-bold mt-1">{{ total_orders_this_month|intcomma }}</h3>
+              </div>
+              <div class="bg-blue-100 p-3 rounded-lg">
+                <i class="fas fa-shopping-cart text-blue-600"></i>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-500">this month</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                <div class="bg-blue-600 h-2 rounded-full progress-bar" style="width: {{ total_orders_percentage|floatformat:2 }}%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Revenue Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-300">
+          <div class="p-5">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm font-medium text-gray-500">Total Revenue</p>
+                <h3 class="text-2xl font-bold mt-1">₹{{ total_revenue_this_month|intcomma }}</h3>
+              </div>
+              <div class="bg-green-100 p-3 rounded-lg">
+                <i class="fas fa-rupee-sign text-green-600"></i>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-500">this month</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                <div class="bg-green-600 h-2 rounded-full progress-bar" style="width: {{ total_revenue_percentage|floatformat:2 }}%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Products Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-300">
+          <div class="p-5">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm font-medium text-gray-500">Added Products</p>
+                <h3 class="text-2xl font-bold mt-1">{{ total_products_this_month|intcomma }}</h3>
+              </div>
+              <div class="bg-purple-100 p-3 rounded-lg">
+                <i class="fas fa-boxes text-purple-600"></i>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-500">this month</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                <div class="bg-purple-600 h-2 rounded-full progress-bar" style="width: {{ total_products_percentage|floatformat:2 }}%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <!-- Main Chart -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 lg:col-span-2 hover:shadow-md transition-shadow duration-300">
+          <div class="flex justify-between items-center mb-10">
+            <h2 class="text-lg font-semibold text-gray-800">Sales Overview</h2>
+            <div class="flex space-x-2">
+              <button id="monthly-btn" class="px-3 py-1 text-sm bg-indigo-100 text-indigo-700 rounded-lg">Monthly</button>
+              <button id="weekly-btn" class="px-3 py-1 text-sm text-gray-500 hover:bg-gray-100 rounded-lg">Weekly</button>
+              <button id="daily-btn" class="px-3 py-1 text-sm text-gray-500 hover:bg-gray-100 rounded-lg">Daily</button>
+            </div>
+          </div>
+          <div class="h-80 bg-gray-50 rounded-lg flex items-center justify-center text-gray-400">
+            <div id="line-charts" class="w-full h-96"></div>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-300">
+          <h2 class="text-lg font-semibold text-gray-800 mb-6">Recent Orders</h2>
+          <div class="space-y-4">
+            {% for recent_order in recent_orders %}
+            <div class="flex items-start">
+              <div class="bg-indigo-100 p-2 rounded-lg">
+                <i class="fas fa-shopping-bag text-indigo-600 text-sm"></i>
+              </div>
+              <div class="ml-3 flex-1">
+                <p class="text-sm font-medium">{{ recent_order.product.name }}</p>
+            <p class="text-xs text-gray-500">${{ recent_order.amount }}</p>
+              </div>
+              {% if recent_order.has_paid %}
+                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Completed</span>
+              {% else %}
+              <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Processing</span>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <a href="{% url 'admin_panel:admin_orders' %}" 
+            class="inline-block text-center mt-4 w-full py-2 px-4 border border-gray-200 rounded-lg text-sm font-medium bg-white hover:bg-indigo-200 hover:ring-2 hover:ring-indigo-300 hover:ring-offset-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            View All Orders
+          </a>
+        </div>
+      </div>
+
+      <!-- Recent Users & Activity -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Users -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow duration-300">
+          <h2 class="text-lg font-semibold text-gray-800 mb-6">Recent Users</h2>
+          <div class="space-y-4">
+            {% for recent_user in recent_users %}
+            <div class="flex items-center">
+              <img src="{% if recent_user.user_profile.image %}{{ recent_user.user_profile.image.url }}{% else %}{{ MEDIA_URL }}defaults/user_icon.png{% endif %}" alt="User" class="w-10 h-10 rounded-full object-cover">
+              <div class="ml-3">
+                <p class="text-sm font-medium">{{ recent_user.user_profile.first_name }} {{ recent_user.user_profile.last_name }}</p>
+                <p class="text-xs text-gray-500">{{ recent_user.email }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <a href="{% url 'admin_panel:admin_users' %}" 
+            class="inline-block text-center mt-4 w-full py-2 px-4 border border-gray-200 rounded-lg text-sm font-medium bg-white hover:bg-indigo-200 hover:ring-2 hover:ring-indigo-300 hover:ring-offset-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            View All Users
+          </a>
+        </div>
+      </div>
+ 
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+
+    var chart;
+    //Animate progress bars on page load
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach((bar, index) => {
+      const width = bar.style.width || '0';
+      bar.style.width = '0';
+      setTimeout(() => {
+        bar.style.width = width;
+      }, 100 * index);
+    });
+    
+    // For Line Charts 
+    initializeChart('monthly');
+    
+    $('#monthly-btn').click(function() {
+      updateActiveButton('monthly');
+      chart.updateOptions(getChartOptions('monthly'));
+    });
+    
+    $('#weekly-btn').click(function() {
+      updateActiveButton('weekly');
+      chart.updateOptions(getChartOptions('weekly'));
+    });
+    
+    $('#daily-btn').click(function() {
+      updateActiveButton('daily');
+      chart.updateOptions(getChartOptions('daily'));
+    });
+
+
+    function initializeChart(period) {
+      var options = getChartOptions(period);
+      if (chart) {
+        chart.destroy();
+      }
+      chart = new ApexCharts(document.querySelector('#line-charts'), options);
+      chart.render();
+    }
+
+
+    function getChartOptions(period) {
+      var data, categories, title;
+
+      switch(period) {
+        case 'monthly':
+          data = {{ monthly_sales_values|safe }};
+          categories = {{ monthly_sales_categories|safe }};
+          title = 'Monthly Sales';
+          break;
+
+        case 'weekly':
+          data = {{ weekly_sales_values|safe }};
+          categories = {{ weekly_sales_categories|safe }};
+          title = 'Weekly Sales';
+          break;
+
+        case 'daily':
+          data = {{ daily_sales_values|safe }};
+          categories = {{ daily_sales_categories|safe }};
+          title = 'Daily Sales';
+          break;
+      }
+    
+    return {
+      chart: {
+        type: 'line',
+        height: 350,
+        toolbar: { show: false }
+      },
+      series: [{
+        name: title,
+        data: data
+      }],
+      xaxis: {
+        categories: categories,
+        title: {
+          text: period === 'monthly' ? 'Months' : (period === 'weekly' ? 'Weeks' : 'Days'),
+          style: { fontWeight: 600 }
+        }
+      },
+      yaxis: {
+        title: {
+          text: 'Sales',
+          style: { fontWeight: 600 }
+        }
+      },
+      stroke: {
+        curve: 'smooth',
+        width: 3
+      },
+      colors: ['#10B981'],
+      markers: {
+        size: 5
+      }
+    };
+  }
+
+  function updateActiveButton(activePeriod) {
+    $('#monthly-btn, #weekly-btn, #daily-btn').removeClass('bg-indigo-100 text-indigo-700')
+      .addClass('text-gray-500 hover:bg-gray-100');
+    
+    $('#' + activePeriod + '-btn').removeClass('text-gray-500 hover:bg-gray-100')
+      .addClass('bg-indigo-100 text-indigo-700');
+  }
+  });
+</script>
+{% endblock %}

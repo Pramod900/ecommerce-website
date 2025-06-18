@@ -1,0 +1,78 @@
+{% extends 'user/base.html' %}
+{% block body %}
+{% load humanize %}
+<div class="mt-20 p-5">
+    {% if user.is_authenticated %}
+        {% for order in orders %}
+            <div class="border p-4 flex justify-between items-center bg-white mb-5">
+                <div class="flex items-center space-x-4">
+                    {% if order.product.image %}
+                        <img src="{{ order.product.image.url }}" alt="{{ order.product.name }}" class="w-20 h-20 object-cover rounded">
+                    {% else %}
+                        <img src="{{ MEDIA_ROOT }}defaults/nia.jpg" alt="{{ order.product.name }}" class="w-20 h-20 object-cover rounded">
+                    {% endif %}
+                    <div>
+                        <h2 class="text-lg font-semibold">{{ order.product.name }}</h2>
+                        <p class="text-green-600">${{ order.product.price|intcomma }}</p>
+                    </div>
+                </div>
+                <button data-order-id = "{{ order.id }}" class="cancel-btn delete-cart-item px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
+                    Cancel Order
+                </button>
+            </div>
+        {% empty %}
+            <div class="flex flex-col items-center justify-center text-center min-h-[50vh]">
+                <p class="text-red-600 font-bold text-3xl mb-6">No Orders Placed Yet</p>
+                <a href="{% url 'user:index' %}" class="py-2 px-6 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold rounded-md shadow">
+                    Order an Item
+                </a>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="flex flex-col items-center justify-center text-center my-20 min-h-[50vh]">
+            <p class="text-red-600 font-bold text-3xl mb-6">No Orders Placed Yet</p>
+            <a href="{% url 'user:index' %}" class="py-2 px-6 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold rounded-md shadow">
+                Order an Item "Not user"
+            </a>
+        </div>
+    {% endif %}
+</div>
+<script>
+    $(document).ready(function () {
+        $(document).on('click', '.cancel-btn', function () {
+            let button = $(this);
+            let order_id = $(this).data('order-id');
+            if (!confirm('Do you really want to cancel the order ?')) {
+                return;
+            }
+            
+            $.ajax({
+                url: "{% url 'user:cancel_order' %}",
+                method: 'POST',
+                contentType: 'application/json',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                data: JSON.stringify({
+                    'order_id': order_id,
+                }),
+                success: function (response) {
+                    button.closest('.border').remove();
+
+                    if ($('.cancel-btn').length === 0) {
+                        $('.mt-20').html(`
+                            <div class="flex flex-col items-center justify-center text-center min-h-[50vh]">
+                                <p class="text-red-600 font-bold text-3xl mb-6">No Orders Placed Yet</p>
+                                <a href="{% url 'user:index' %}" class="py-2 px-6 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold rounded-md shadow">
+                                    Order an Item
+                                </a>
+                            </div>
+                        `);
+                    }
+                },
+            });
+        })
+    });
+</script>
+{% endblock %}

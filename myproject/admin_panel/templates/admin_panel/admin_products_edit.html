@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Product</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .sidebar-link.active {
+      background-color: #6366f1;
+      color: white;
+    }
+    .sidebar-link.active:hover {
+      background-color: #4f46e5;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50">
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gradient-to-b from-indigo-700 to-indigo-800 text-white shadow-xl">
+      <div class="p-6 flex items-center space-x-3 border-b border-indigo-600">
+        <div class="bg-white p-2 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold">Admin Panel</h1>
+      </div>
+      
+      <div class="p-6">
+        <div class="flex items-center space-x-4 bg-indigo-600/30 p-3 rounded-lg">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="w-10 h-10 rounded-full border-2 border-white object-cover">
+          <div>
+            <h2 class="font-semibold text-base">John Doe</h2>
+          </div>
+        </div>
+      </div>
+      
+      <nav class="px-4">
+        <a href="#" class="sidebar-link flex items-center space-x-3 py-3 px-4 rounded-lg mb-1 text-indigo-100 hover:bg-indigo-600/30 transition-all duration-200">
+          <i class="fas fa-tachometer-alt w-5 text-center"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="sidebar-link flex items-center space-x-3 py-3 px-4 rounded-lg mb-1 text-indigo-100 hover:bg-indigo-600/30 transition-all duration-200">
+          <i class="fas fa-users w-5 text-center"></i>
+          <span>Users</span>
+          <span class="ml-auto bg-indigo-500 text-xs px-2 py-0.5 rounded-full">24</span>
+        </a>
+        <a href="#" class="sidebar-link flex items-center space-x-3 py-3 px-4 rounded-lg mb-1 text-indigo-100 hover:bg-indigo-600/30 transition-all duration-200">
+          <i class="fas fa-shopping-cart w-5 text-center"></i>
+          <span>Orders</span>
+          <span class="ml-auto bg-indigo-500 text-xs px-2 py-0.5 rounded-full">156</span>
+        </a>
+        <a href="#" class="sidebar-link active flex items-center space-x-3 py-3 px-4 rounded-lg mb-1 text-white bg-indigo-600 transition-all duration-200">
+          <i class="fas fa-box-open w-5 text-center"></i>
+          <span>Products</span>
+        </a>
+        <a href="#" class="sidebar-link flex items-center space-x-3 py-3 px-4 rounded-lg mb-1 text-indigo-100 hover:bg-indigo-600/30 transition-all duration-200">
+          <i class="fas fa-chart-line w-5 text-center"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="#" class="sidebar-link flex items-center space-x-3 py-3 px-4 rounded-lg mb-1 text-indigo-100 hover:bg-indigo-600/30 transition-all duration-200">
+          <i class="fas fa-cog w-5 text-center"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+      
+      <div class="absolute bottom-0 w-full p-4 border-t border-indigo-600">
+        <a href="#" class="flex items-center space-x-3 text-indigo-200 hover:text-white transition-colors duration-200">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 overflow-y-auto bg-gray-50">
+      <!-- Header -->
+      <header class="bg-white shadow-sm">
+        <div class="flex justify-between items-center p-4">
+          <div class="flex items-center space-x-4">
+            <button id="sidebar-toggle" class="text-gray-500 hover:text-indigo-600 focus:outline-none">
+              <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="text-xl font-semibold text-gray-800">Edit Product</h1>
+          </div>
+          <div class="flex items-center space-x-4">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="w-8 h-8 rounded-full object-cover border-2 border-indigo-500">
+            <span class="text-base font-medium">John Doe</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="p-6">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <!-- Back button and title -->
+          <div class="flex items-center justify-between mb-6">
+            <a href="#" class="flex items-center text-indigo-600 hover:text-indigo-800">
+              <i class="fas fa-arrow-left mr-2"></i>
+              Back to Products
+            </a>
+            <h2 class="text-xl font-bold text-gray-800">Edit Product Details</h2>
+          </div>
+
+          <!-- Product form -->
+          <form class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <!-- Left column - Product image -->
+              <div class="md:col-span-1">
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Product Image</label>
+                    <div class="mt-1 flex items-center">
+                      <div class="relative group">
+                        <img id="product-image-preview" src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&h=300&q=80" alt="Product" class="w-full h-64 object-cover rounded-lg border-2 border-gray-300">
+                        <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg">
+                          <button type="button" class="bg-white text-indigo-600 p-2 rounded-full shadow-md hover:bg-indigo-100">
+                            <i class="fas fa-camera"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mt-2">
+                      <input type="file" id="product-image-upload" class="hidden" accept="image/*">
+                      <button type="button" onclick="document.getElementById('product-image-upload').click()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded-md text-sm font-medium transition-colors duration-200">
+                        Change Image
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gallery Images</label>
+                    <div class="grid grid-cols-3 gap-2 mt-1">
+                      <div class="relative group">
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&h=100&q=80" class="w-full h-24 object-cover rounded border border-gray-300">
+                        <button type="button" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                          <i class="fas fa-times text-xs"></i>
+                        </button>
+                      </div>
+                      <div class="relative group">
+                        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&h=100&q=80" class="w-full h-24 object-cover rounded border border-gray-300">
+                        <button type="button" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                          <i class="fas fa-times text-xs"></i>
+                        </button>
+                      </div>
+                      <div class="border-2 border-dashed border-gray-300 rounded flex items-center justify-center h-24">
+                        <button type="button" class="text-gray-400 hover:text-gray-600">
+                          <i class="fas fa-plus"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right column - Product details -->
+              <div class="md:col-span-2">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <!-- Basic Information -->
+                  <div class="md:col-span-2">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4 pb-2 border-b border-gray-200">Basic Information</h3>
+                  </div>
+                  
+                  <div>
+                    <label for="product-name" class="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
+                    <input type="text" id="product-name" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500" value="Wireless Headphones Pro X3">
+                  </div>
+                  
+                  <div>
+                    <label for="product-sku" class="block text-sm font-medium text-gray-700 mb-1">SKU</label>
+                    <input type="text" id="product-sku" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500" value="HP-X3-001">
+                  </div>
+                  
+                  <div>
+                    <label for="product-category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                    <select id="product-category" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                      <option>Electronics</option>
+                      <option selected>Audio</option>
+                      <option>Accessories</option>
+                      <option>Wearables</option>
+                    </select>
+                  </div>
+                  
+                  <div>
+                    <label for="product-brand" class="block text-sm font-medium text-gray-700 mb-1">Brand</label>
+                    <select id="product-brand" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                      <option selected>SoundMaster</option>
+                      <option>AudioTech</option>
+                      <option>BassPro</option>
+                      <option>ClearSound</option>
+                    </select>
+                  </div>
+                  
+                  <div>
+                    <label for="product-price" class="block text-sm font-medium text-gray-700 mb-1">Price ($)</label>
+                    <input type="number" id="product-price" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500" value="129.99">
+                  </div>
+                  
+                  <div>
+                    <label for="product-compare-price" class="block text-sm font-medium text-gray-700 mb-1">Compare at Price ($)</label>
+                    <input type="number" id="product-compare-price" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500" value="159.99">
+                  </div>
+                  
+                  <div>
+                    <label for="product-cost" class="block text-sm font-medium text-gray-700 mb-1">Cost per item ($)</label>
+                    <input type="number" id="product-cost" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500" value="89.50">
+                    <p class="mt-1 text-xs text-gray-500">Customers won't see this</p>
+                  </div>
+                  
+                  <div>
+                    <label for="product-tax" class="block text-sm font-medium text-gray-700 mb-1">Tax</label>
+                    <select id="product-tax" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                      <option selected>Standard (10%)</option>
+                      <option>Reduced (5%)</option>
+                      <option>Tax Free (0%)</option>
+                    </select>
+                  </div>
+
+                  <!-- Inventory -->
+                  <div class="md:col-span-2 mt-4">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4 pb-2 border-b border-gray-200">Inventory</h3>
+                  </div>
+                  
+                  <div>
+                    <label for="product-stock" class="block text-sm font-medium text-gray-700 mb-1">Stock</label>
+                    <input type="number" id="product-stock" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500" value="45">
+                  </div>
+                  
+                  <div>
+                    <label for="product-barcode" class="block text-sm font-medium text-gray-700 mb-1">Barcode</label>
+                    <input type="text" id="product-barcode" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500" value="123456789012">
+                  </div>
+                  
+                  <div class="flex items-start">
+                    <div class="flex items-center h-5">
+                      <input id="track-quantity" name="track-quantity" type="checkbox" class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded" checked>
+                    </div>
+                    <div class="ml-3 text-sm">
+                      <label for="track-quantity" class="font-medium text-gray-700">Track quantity</label>
+                      <p class="text-gray-500">When checked, inventory will be tracked for this product</p>
+                    </div>
+                  </div>
+                  
+                  <div class="flex items-start">
+                    <div class="flex items-center h-5">
+                      <input id="continue-selling" name="continue-selling" type="checkbox" class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                    </div>
+                    <div class="ml-3 text-sm">
+                      <label for="continue-selling" class="font-medium text-gray-700">Continue selling when out of stock</label>
+                    </div>
+                  </div>
+
+                  <!-- Shipping -->
+                  <div class="md:col-span-2 mt-4">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4 pb-2 border-b border-gray-200">Shipping</h3>
+                  </div>
+                  
+                  <div>
+                    <label for="product-weight" class="block text-sm font-medium text-gray-700 mb-1">Weight (kg)</label>
+                    <input type="number" id="product-weight" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500" value="0.35">
+                  </div>
+                  
+                  <div>
+                    <label for="product-country" class="block text-sm font-medium text-gray-700 mb-1">Country of origin</label>
+                    <select id="product-country" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                      <option>United States</option>
+                      <option>China</option>
+                      <option selected>Japan</option>
+                      <option>Germany</option>
+                    </select>
+                  </div>
+                  
+                  <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Customs information</label>
+                    <textarea rows="3" class="w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">Wireless headphones with built-in microphone, Bluetooth 5.0</textarea>
+                  </div>
+
+                  <!-- Variants -->
+                  <div class="md:col-span-2 mt-4">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4 pb-2 border-b border-gray-200">Variants</h3>
+                  </div>
+                  
+                  <div class="md:col-span-2">
+                    <div class="space-y-4">
+                      <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                          <p class="font-medium">Color</p>
+                          <p class="text-sm text-gray-500">Black, White, Blue</p>
+                        </div>
+                        <button class="text-indigo-600 hover:text-indigo-900">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                      </div>
+                      
+                      <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                          <p class="font-medium">Size</p>
+                          <p class="text-sm text-gray-500">Small, Medium, Large</p>
+                        </div>
+                        <button class="text-indigo-600 hover:text-indigo-900">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                      </div>
+                      
+                      <button class="flex items-center text-indigo-600 hover:text-indigo-900">
+                        <i class="fas fa-plus mr-2"></i>
+                        <span>Add another option</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form actions -->
+            <div class="flex justify-end space-x-3 pt-6 mt-6 border-t border-gray-200">
+              <button type="button" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Cancel
+              </button>
+              <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    $(document).ready(function () {
+      // Simple sidebar toggle functionality
+      document.getElementById('sidebar-toggle').addEventListener('click', function() {
+        document.querySelector('aside').classList.toggle('-translate-x-full');
+      });
+
+      // Active link functionality
+      const links = document.querySelectorAll('.sidebar-link');
+      links.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          links.forEach(l => l.classList.remove('active', 'text-white'));
+          links.forEach(l => l.classList.add('text-indigo-100'));
+          this.classList.add('active', 'text-white');
+          this.classList.remove('text-indigo-100');
+        });
+      });
+
+      // Image upload preview
+      document.getElementById('product-image-upload').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(event) {
+            document.getElementById('product-image-preview').src = event.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

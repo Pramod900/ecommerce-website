@@ -1,0 +1,61 @@
+{% extends 'user/base.html' %}
+{% load humanize %}
+{% block title %}{{ item.name }} - Details{% endblock %}
+
+{% block body %}
+<div class="max-w-screen-xl mx-auto px-20 py-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 bg-white shadow-lg rounded-2xl p-8 mb-5 mt-9 relative">
+        <!-- Product Image -->
+        <div>
+            {% if item.image and item.image.url != '/media/defaults/nia.jpg' %}
+                <img src="{{ item.image.url }}" alt="{{ item.name }}" class="w-full h-96 object-cover border-b border-gray-300">
+            {% else %}
+                <img src="{{ MEDIA_URL }}defaults/nia.jpg" alt="{{ item.name }}" class="w-full h-96 border border-gray-300 border-b-0 object-cover">
+            {% endif %}
+        </div>
+
+        <!-- Product Details -->
+        <div class="flex flex-col justify-between">
+            <!-- Home Icon - Positioned absolutely in top right -->
+            <div class="absolute top-4 right-4">
+                <a href="{% url 'user:index' %}" class="group inline-flex items-center justify-center p-2 rounded-full hover:bg-gray-100 transition-all duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-gray-600 group-hover:text-blue-500 transition-colors" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
+                        <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
+                    </svg>
+                    <span class="sr-only">Home</span>
+                </a>
+            </div>
+
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-4">{{ item.name }}</h1>
+                <p class="text-gray-600 text-base mb-6">{{ item.description }}</p>
+                <p class="text-2xl text-green-600 font-bold mb-8">${{ item.price|intcomma }}</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-4">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'user:address' item.id %}" class="text-center px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg transition duration-200 w-full">
+                        Buy Now
+                    </a>
+                {% else %}
+                    <a href="{% url 'user:login' %}" class="text-center px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg transition duration-200 w-full">
+                        Buy Now
+                    </a>
+                {% endif %}
+                <div id="myemail" hidden>{{ request.user.email }}</div>
+                {% if user.is_authenticated %}
+                    <button type="button" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-200 w-full" id="cartId-{{ item.id }}">
+                        ADD TO CART <!--add-to-cart-btn-->
+                    </button>
+                {% else %}
+                    <a href="{% url 'user:login' %}" class="text-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-200 w-full">
+                        ADD TO CART
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'user/base.html' %}
+{% block body %}
+<div class="min-h-screen flex items-center justify-center bg-gray-100">
+    <div class="shadow-lg border px-10 py-5 bg-white w-[440px] mt-5">
+        <h1 class="font-bold text-2xl mb-10 text-left underline decoration-red-500 decoration-3 underline-offset-[4px]">Verify OTP</h1> 
+        <form action="" method="post">
+            {% csrf_token %}
+            {% if messages %}
+                {% for message in messages %}
+                {% if message.tags == 'error' %}
+                    <div class="mb-4 px-4 py-3 rounded relative bg-yellow-100 border border-yellow-400 text-yellow-700" role="alert">
+                        <strong class="font-bold">Warning: </strong>
+                        <span class="block sm:inline">{{ message }}</span>
+                        <button type="button" class="absolute top-0 bottom-0 right-0 px-4 py-3 text-yellow-700" aria-label="Close" onclick="this.parentElement.style.display='none';">
+                            <svg class="fill-current h-6 w-6" role="button" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <title>Close</title>
+                                <path d="M14.348 5.652a.5.5 0 00-.707 0L10 9.293 6.36 5.652a.5.5 0 00-.707.707L9.293 10l-3.64 3.64a.5.5 0 00.707.707L10 10.707l3.64 3.64a.5.5 0 00.707-.707L10.707 10l3.64-3.64a.5.5 0 000-.708z"/>
+                            </svg>
+                        </button>
+                    </div>
+                {% elif message.tags == 'success' %}
+                    <div class="mb-4 px-4 py-3 rounded relative bg-green-100 border border-green-400 text-green-700" role="alert">
+                        <strong class="font-bold">Success: </strong>
+                        <span class="block sm:inline">{{ message }}</span>
+                        <button type="button" class="absolute top-0 bottom-0 right-0 px-4 py-3 text-green-700" aria-label="Close" onclick="this.parentElement.style.display='none';">
+                            <svg class="fill-current h-6 w-6" role="button" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <title>Close</title>
+                                <path d="M14.348 5.652a.5.5 0 00-.707 0L10 9.293 6.36 5.652a.5.5 0 00-.707.707L9.293 10l-3.64 3.64a.5.5 0 00.707.707L10 10.707l3.64 3.64a.5.5 0 00.707-.707L10.707 10l3.64-3.64a.5.5 0 000-.708z"/>
+                            </svg>
+                        </button>
+                    </div>
+                {% endif %}
+                {% endfor %}
+            {% endif %}
+            <div class="mb-5">
+                <label class="block font-semibold mb-2" for="{{ form.otp.id_for_label }}">Enter OTP</label>
+                <div class="border border-black py-2 px-3 rounded">
+                    {{ form.otp }}
+                </div>
+            </div>
+
+            <div class="text-left my-5">
+                <button type="submit" class="bg-green-500 text-white py-2 px-6 rounded hover:bg-green-700">
+                    Verify OTP
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

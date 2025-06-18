@@ -1,0 +1,39 @@
+# Bytecode
+__pycache__/
+*.py[cod]
+
+# Django DB
+db.sqlite3
+db.sqlite3-journal
+
+# Virtual env
+env/
+venv/
+.venv/
+
+# Environment configs
+.env
+.env.*
+
+# Media uploads
+/media/
+
+# Static files (collected)
+staticfiles/
+
+# Logs
+*.log
+
+# IDEs
+.vscode/
+.idea/
+
+# Python build artifacts
+*.egg-info/
+build/
+dist/
+
+# Coverage and testing
+.coverage
+.pytest_cache/
+htmlcov/

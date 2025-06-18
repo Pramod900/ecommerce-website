@@ -1,0 +1,195 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}user Dashboard{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .sidebar-link.active {
+      background-color: #6366f1 !important;
+      color: white !important;
+    }
+    .sidebar-link.active:hover {
+      background-color: #4f46e5;
+    }
+    .progress-bar {
+      transition: width 0.5s ease-in-out;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50">
+  <div id="overlay-blur" class="hidden fixed inset-0 bg-transparent backdrop-blur-sm z-40"></div>
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gradient-to-b from-indigo-700 to-indigo-800 text-white shadow-xl transform transition-transform duration-300 ease-in-out">
+      <div class="p-6 flex items-center space-x-3 border-b border-indigo-600">
+        <div class="bg-white p-2 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold">Admin Panel</h1>
+      </div>
+      
+      <div class="p-6">
+        <div class="flex items-center space-x-4 bg-indigo-600/30 p-3 rounded-lg">
+          <img src="{% if user.user_profile.image %}{{ user.user_profile.image.url }}{% else %}{{ MEDIA_URL }}defaults/user_icon.png{% endif %}" alt="User" class="w-10 h-10 rounded-full border-2 border-white object-cover">
+          <div>
+            <h2 class="font-semibold text-base">{{ user.first_name|capfirst }} {{ user.last_name|capfirst }}</h2>
+          </div>
+        </div>
+      </div>
+      <nav class="px-4">
+        <a href="{% url 'admin_panel:admin_dashboard' %}" 
+          class="sidebar-link flex items-center space-x-3 py-3 px-4 rounded-lg mb-1 transition-all duration-200 {% if active_tab == 'dashboard' %}active bg-indigo-600 text-white{% else %}text-indigo-100 hover:bg-indigo-600/30{% endif %}">
+          <i class="fas fa-tachometer-alt w-5 text-center"></i>
+          <span>Dashboard</span>
+        </a>
+        
+        <a href="{% url 'admin_panel:admin_users' %}" 
+          class="sidebar-link flex items-center space-x-3 py-3 px-4 rounded-lg mb-1 transition-all duration-200 {% if active_tab == 'users' %}active bg-indigo-600 text-white{% else %}text-indigo-100 hover:bg-indigo-600/30{% endif %}">
+          <i class="fas fa-users w-5 text-center"></i>
+          <span>Users</span>
+        </a>
+        
+        <a href="{% url 'admin_panel:admin_orders' %}" 
+          class="sidebar-link flex items-center space-x-3 py-3 px-4 rounded-lg mb-1 transition-all duration-200 {% if active_tab == 'orders' %}active bg-indigo-600 text-white{% else %}text-indigo-100 hover:bg-indigo-600/30{% endif %}">
+          <i class="fas fa-shopping-cart w-5 text-center"></i>
+          <span>Orders</span>
+        </a>
+        
+        <a href="{% url 'admin_panel:admin_products' %}" 
+          class="sidebar-link flex items-center space-x-3 py-3 px-4 rounded-lg mb-1 transition-all duration-200 {% if active_tab == 'products' %}active bg-indigo-600 text-white{% else %}text-indigo-100 hover:bg-indigo-600/30{% endif %}">
+          <i class="fas fa-box-open w-5 text-center"></i>
+          <span>Products</span>
+        </a>
+      </nav>
+      <div class="absolute bottom-0 w-full p-4 border-t border-indigo-600">
+        <form action="{% url 'user:logout' %}" method="post" class="w-full mt-2">
+          {% csrf_token %}
+          <button type="submit" class="flex items-center space-x-3 text-indigo-200 hover:text-white transition-colors duration-200">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 overflow-y-auto bg-gray-50">
+      <!-- Header -->
+      <header class="bg-white shadow-sm">
+        <div class="flex justify-between items-center p-4">
+          <div class="flex items-center space-x-4 ml-1">
+            <h1 class="text-2xl font-semibold text-gray-800">{% block header_title %}Dashboard Overview{% endblock %}</h1>
+          </div>
+          <div id="profile-toggle-wrapper" class="flex items-center space-x-4 relative cursor-pointer select-none">
+            <div id="profile-pic" class="flex items-center space-x-2">
+              <img 
+                src="{% if user.user_profile.image %}{{ user.user_profile.image.url }}{% else %}{{ MEDIA_URL }}defaults/user_icon.png{% endif %}"
+                alt="User"
+                class="w-8 h-8 rounded-full object-cover border-2 border-indigo-500"
+                title="Click to toggle profile info">
+              <span class="text-base font-medium">{{ user.first_name|capfirst }} {{ user.last_name|capfirst }}</span>
+            </div>
+            <div id="profile-box" class="hidden absolute right-0 mt-[29.5rem] w-96 bg-white rounded-lg shadow-xl border border-black p-6 text-gray-800 text-sm z-50 flex flex-col items-center space-y-4">
+              <img
+                src="{% if user.user_profile.image %}{{ user.user_profile.image.url }}{% else %}{{ MEDIA_URL }}defaults/user_icon.png{% endif %}"
+                alt="Profile Large"
+                class="h-24 w-24 rounded-full object-cover border-2 border-indigo-500"
+              />
+              <!-- User details -->
+              <div class="w-full text-left space-y-4 p-4 bg-white rounded-lg shadow-md border border-gray-200">
+                <div class="flex items-center space-x-2">
+                  <span class="text-indigo-600 text-lg font-bold">👤 Username:</span>
+                  <span class="text-gray-700 text-base font-semibold">{{ user.username }}</span>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                  <span class="text-green-600 text-lg font-bold">🧾 Name:</span>
+                  <span class="text-gray-700 text-base font-semibold">
+                  {% if user.user_profile.first_name %}
+                      {{ user.user_profile.first_name }}
+                  {% else %}
+                      Your Name
+                  {% endif %}
+                  </span>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                  <span class="text-blue-600 text-lg font-bold">📞 Mobile No.:</span>
+                  <span class="text-gray-700 text-base font-semibold">
+                  {% if user.user_profile.mobile_number %}
+                      {{ user.user_profile.mobile_number }}
+                  {% else %}
+                      +1 (555) 123-4567
+                  {% endif %}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Edit Button -->
+              <a href="{% url 'admin_panel:admin_edit_profile' %}"
+                class="w-full inline-block text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-md transition-colors duration-200">
+                Edit Profile
+              </a>
+
+              <!-- Logout Button -->
+              <form action="{% url 'user:logout' %}" method="post" class="w-full mt-2">
+                {% csrf_token %}
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-md transition-colors duration-200">
+                  Logout
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="p-6">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Active link functionality
+      const links = document.querySelectorAll('.sidebar-link');
+      links.forEach(link => {
+        link.addEventListener('click', function() {
+          links.forEach(l => l.classList.remove('active', 'text-white'));
+          links.forEach(l => l.classList.add('text-indigo-100'));
+          this.classList.add('active', 'text-white');
+          this.classList.remove('text-indigo-100');
+        });
+      });
+
+      $('#profile-pic').on('click', function(e) {
+        e.stopPropagation();
+        $('#profile-box').toggleClass('hidden');
+        $('#overlay-blur').toggleClass('hidden');
+      });
+
+      $(document).on('click', function(e) {
+        if (!$(e.target).closest('#profile-toggle-wrapper').length) {
+          $('#profile-box').addClass('hidden');
+          $('#overlay-blur').addClass('hidden');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
