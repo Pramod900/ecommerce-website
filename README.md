@@ -110,9 +110,9 @@ Before running this project, make sure you have:
 4. **User Management**: Manage customer accounts and permissions
 
 ## 📱 Screenshots
-1. **Home page**:   ![Home page](demo_screenshots/home_page.png)
-2. **Profile**:     ![Profile](demo_screenshots/edit_profile.png)
-3. **Admin Panel**: ![Admin Penel](demo_screenshots/admin_panel.png)
-4. **Users**:       ![Users](demo_screenshots/users.png)
-5. **Products**:    ![Products](demo_screenshots/products.png)
-6. **Orders**:      ![Orders](demo_screenshots/orders.png)
+1. **Home page**:   ![Home page](myproject/demo_screenshots/home_page.png)
+2. **Profile**:     ![Profile](myproject/demo_screenshots/edit_profile.png)
+3. **Admin Panel**: ![Admin Penel](myproject/demo_screenshots/admin_panel.png)
+4. **Users**:       ![Users](myproject/demo_screenshots/users.png)
+5. **Products**:    ![Products](myproject/demo_screenshots/products.png)
+6. **Orders**:      ![Orders](myproject/demo_screenshots/orders.png)
