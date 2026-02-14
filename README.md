@@ -1,5 +1,13 @@
 # Django Ecommerce Website project
 
+## 📱 Screenshots
+1. **Home page**:   ![Home page](myproject/demo_screenshots/home_page.png)
+2. **Profile**:     ![Profile](myproject/demo_screenshots/edit_profile.png)
+3. **Admin Panel**: ![Admin Penel](myproject/demo_screenshots/admin_panel.png)
+4. **Users**:       ![Users](myproject/demo_screenshots/users.png)
+5. **Products**:    ![Products](myproject/demo_screenshots/products.png)
+6. **Orders**:      ![Orders](myproject/demo_screenshots/orders.png)
+
 A full-featured ecommerce web application built with Django and Python.
 
 - **Backend**: Python 3.x, Django 4.x
@@ -108,11 +116,3 @@ Before running this project, make sure you have:
 2. **Manage Products**: Add, edit, or delete products and categories
 3. **Process Orders**: View and update order statuses
 4. **User Management**: Manage customer accounts and permissions
-
-## 📱 Screenshots
-1. **Home page**:   ![Home page](myproject/demo_screenshots/home_page.png)
-2. **Profile**:     ![Profile](myproject/demo_screenshots/edit_profile.png)
-3. **Admin Panel**: ![Admin Penel](myproject/demo_screenshots/admin_panel.png)
-4. **Users**:       ![Users](myproject/demo_screenshots/users.png)
-5. **Products**:    ![Products](myproject/demo_screenshots/products.png)
-6. **Orders**:      ![Orders](myproject/demo_screenshots/orders.png)
